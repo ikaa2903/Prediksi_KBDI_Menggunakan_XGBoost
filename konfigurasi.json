@@ -1,0 +1,70 @@
+{
+  "fitur": [
+    "kbdi_lag0",
+    "kbdi_lag1",
+    "kbdi_lag2",
+    "kbdi_lag3",
+    "kbdi_lag4",
+    "kbdi_lag5",
+    "kbdi_lag6",
+    "tmax_c_lag0",
+    "tmax_c_lag1",
+    "tmax_c_lag2",
+    "tmax_c_lag3",
+    "tmax_c_lag4",
+    "tmax_c_lag5",
+    "tmax_c_lag6",
+    "precip_mm_lag0",
+    "precip_mm_lag1",
+    "precip_mm_lag2",
+    "precip_mm_lag3",
+    "precip_mm_lag4",
+    "precip_mm_lag5",
+    "precip_mm_lag6",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "target": [
+    "y_h1",
+    "y_h3",
+    "y_h7"
+  ],
+  "normalisasi": "MinMaxScaler pada fitur, fit hanya di data latih (scaler_minmax.joblib); target tidak dinormalisasi",
+  "konfigurasi_xgboost_terbaik": {
+    "y_h1": {
+      "max_depth": 3,
+      "learning_rate": 0.03,
+      "min_child_weight": 5,
+      "jumlah_pohon": 584,
+      "RMSE_validasi": 5.017613474012119
+    },
+    "y_h3": {
+      "max_depth": 3,
+      "learning_rate": 0.1,
+      "min_child_weight": 5,
+      "jumlah_pohon": 148,
+      "RMSE_validasi": 11.640768829002322
+    },
+    "y_h7": {
+      "max_depth": 3,
+      "learning_rate": 0.03,
+      "min_child_weight": 5,
+      "jumlah_pohon": 556,
+      "RMSE_validasi": 19.851205333680973
+    }
+  },
+  "parameter_tetap": {
+    "subsample": 0.9,
+    "colsample_bytree": 0.9,
+    "n_estimators_maks": 2000,
+    "early_stopping_rounds": 50,
+    "random_state": 42
+  },
+  "batas_kbdi_tinggi_persentil90_train": 108.95938000000002,
+  "jumlah_data": {
+    "train": 10214,
+    "val": 1089,
+    "test": 1089
+  },
+  "catatan": "Data uji hanya untuk evaluasi akhir; tuning memakai data validasi."
+}
