@@ -1165,11 +1165,6 @@ with tab5:
             gerak = "turun" if d7 <= -5 else "turun sedikit"
         else:
             gerak = "hampir tidak berubah"
-        # KBDI bisa naik dulu lalu turun (atau sebaliknya), jadi H+1 dan H+3 ikut dicek
-        if max(hasil["y_h1"], hasil["y_h3"]) - max(kbdi_hari_ini, hasil["y_h7"]) > 2:
-            gerak = f"naik dulu sampai {max(hasil['y_h1'], hasil['y_h3']):.1f} mm, lalu pada hari ke-7 {gerak} dibanding hari ini"
-        elif min(kbdi_hari_ini, hasil["y_h7"]) - min(hasil["y_h1"], hasil["y_h3"]) > 2:
-            gerak = f"turun dulu sampai {min(hasil['y_h1'], hasil['y_h3']):.1f} mm, lalu pada hari ke-7 {gerak} dibanding hari ini"
         kalimat = [
             f"Dalam 7 hari ke depan, KBDI di Kubu Raya diprediksi **{gerak}**, dari {kbdi_hari_ini:.1f} mm hari ini "
             f"menjadi {hasil['y_h7']:.1f} mm."
@@ -1189,13 +1184,18 @@ with tab5:
         }
         kalimat.append(arti[kat_max])
 
-        # kondisi 7 hari terakhir dijelaskan terpisah dari arah prediksi
-        d_lalu = kbdi_hari_ini - float(tabel["KBDI (mm)"].iloc[-1])
-        tren_lalu = "naik" if d_lalu > 2 else "turun" if d_lalu < -2 else "relatif tetap"
-        kalimat.append(
-            f"Sebagai gambaran, dalam 7 hari terakhir KBDI {tren_lalu}, dengan total hujan {total_hujan:.1f} mm "
-            f"dan {hari_hujan} hari hujan berarti."
-        )
+        if hari_hujan == 0:
+            kalimat.append(
+                f"Perubahan ini dipengaruhi cuaca seminggu terakhir yang hampir tidak ada hujan berarti (total {total_hujan:.1f} mm)."
+            )
+        elif total_hujan >= 20:
+            kalimat.append(
+                f"Perubahan ini dipengaruhi hujan seminggu terakhir yang cukup banyak (total {total_hujan:.1f} mm)."
+            )
+        else:
+            kalimat.append(
+                f"Hujan seminggu terakhir tidak terlalu banyak (total {total_hujan:.1f} mm), jadi perubahannya kecil."
+            )
 
         rmse7 = float(ambil("XGBoost", "y_h7", "RMSE"))
         kalimat.append(
@@ -1205,14 +1205,13 @@ with tab5:
         if aktual:
             beda = [abs(hasil[t] - aktual[t]) for t in TARGETS]
             if max(beda) < 10:
-                penilaian = "prediksi cukup dekat dengan nilai aktual"
-            elif max(beda) < 30:
-                penilaian = "ada prediksi yang agak meleset dari nilai aktual"
+                kalimat.append(
+                    f"Karena tanggal ini ada di data uji, hasilnya bisa dicek: prediksi cukup dekat dengan nilai aktual (selisih paling besar {max(beda):.1f} mm)."
+                )
             else:
-                penilaian = "prediksi meleset jauh dari nilai aktual, sehingga kesimpulan di atas tidak sesuai dengan yang benar-benar terjadi"
-            kalimat.append(
-                f"Karena tanggal ini ada di data uji, hasilnya bisa dicek: {penilaian} (selisih paling besar {max(beda):.1f} mm)."
-            )
+                kalimat.append(
+                    f"Karena tanggal ini ada di data uji, hasilnya bisa dicek: ada prediksi yang agak meleset dari nilai aktual (selisih paling besar {max(beda):.1f} mm)."
+                )
 
         with st.container(border=True):
             st.markdown(
